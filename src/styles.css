@@ -1,1 +1,49 @@
-/* You can add global styles to this file, and also import other style files */
+html {
+    background-color: rgb(82, 82, 82);
+    height: 95vh;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 0.5px gray solid;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 0.5px gray solid;
+    justify-content: space-between;
+    padding: 1rem;
+}
+
+.chat-header-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    img {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .label-pair p {
+        margin: 0;
+    }
+}
+
+.title img{
+    width: 2rem;
+    height: 2rem;
+}
+
+.title h1 {
+    margin: 0;
+}
+
+.chat-window {
+    border: 0.5px darkgray solid;
+    border-radius: 1px;
+}
