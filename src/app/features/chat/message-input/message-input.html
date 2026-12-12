@@ -1,1 +1,2 @@
-<app-message-item />
+<input [(ngModel)]="draftMessage" type="text" placeholder="Type message here..." > 
+<button (click)="onSendMessage(draftMessage)">Send</button>
