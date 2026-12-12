@@ -1,0 +1,15 @@
+.title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 0.5px gray solid;
+}
+
+.title img{
+    width: 2rem;
+    height: 2rem;
+}
+
+.title h1 {
+    margin: 0;
+}
