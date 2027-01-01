@@ -1,0 +1,2 @@
+# Git stores every text file with LF line endings, whatever system it was edited on.
+* text=auto
