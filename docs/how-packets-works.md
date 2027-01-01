@@ -133,7 +133,7 @@ Two workflows in `.github/workflows/` run on GitHub's computers. The setup is mo
 
 A pull request that changes `release.yml` or `tauri.conf.json` also runs `build`, without publishing anything.
 
-The steps for you are in `CONTRIBUTING.md`, "Releasing". Every Monday, **Dependabot** (`.github/dependabot.yml`) opens pull requests with dependency updates.
+The steps for you are in `CONTRIBUTING.md`, "Releasing". Every Monday, **Dependabot** (`.github/dependabot.yml`) opens pull requests with dependency updates. It leaves new TypeScript versions alone, except small fixes, because each Angular version only accepts certain ones. When an Angular update allows a newer TypeScript, raise it by hand in `package.json`.
 
 ## Not decided in the code
 
