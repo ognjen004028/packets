@@ -12,6 +12,11 @@ updates:
         patterns: ["@angular/*"]
       npm:
         update-types: [minor, patch]
+    # Each Angular version accepts only a narrow range of TypeScript versions (Angular 22.3: 6.0.x), and `npm ci` fails
+    # outside it. Raise TypeScript by hand when Angular allows a newer one.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: cargo
     directory: /src-tauri
