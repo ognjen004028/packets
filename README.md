@@ -5,6 +5,7 @@ A small desktop app for messaging people on the same local network, built with [
 
 **Early days:** the window opens and you can type a message, but nothing is sent yet.
 
+- [How packets works](docs/how-packets-works.md): the code, explained from startup to pressing Send
 - [Contributing](CONTRIBUTING.md): the checks, and how a release is made
 - [Changelog](CHANGELOG.md)
 

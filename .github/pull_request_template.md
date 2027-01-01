@@ -8,5 +8,6 @@
 
 ## Before merging
 
+- [ ] `docs/how-packets-works.md` describes the code as it is after this change
 - [ ] The checks in CONTRIBUTING.md are green
 - [ ] No edits to CHANGELOG.md or the version number (those happen when releasing)

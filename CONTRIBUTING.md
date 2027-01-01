@@ -3,7 +3,8 @@
 ## Workflow
 
 1. Bigger changes start with an issue. Small fixes can go straight to a pull request.
-2. Run the checks below, then open the pull request against `main`.
+2. Read [docs/how-packets-works.md](docs/how-packets-works.md) first. Every code change updates it in the same pull request.
+3. Run the checks below, then open the pull request against `main`.
 
 Keep each pull request to a single change. Commit messages are one line: `feat: …`, `fix: …`, `docs: …` or `chore: …`.
 
