@@ -1,11 +1,11 @@
 {
   "name": "packets",
-  "version": "0.1.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "test": "ng test",
     "tauri": "tauri"
   },
   "private": true,
@@ -26,8 +26,9 @@
     "@angular/cli": "^22.0.1",
     "@angular/compiler-cli": "^22.0.1",
     "@tauri-apps/cli": "^2",
-    "@types/jest": "^30.0.0",
-    "typescript": "~6.0.3"
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,

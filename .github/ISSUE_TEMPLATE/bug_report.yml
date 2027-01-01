@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in packets doesn't work as it should
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you paste anything, strip out private messages, names and IP addresses.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The number in the installer's file name, or the commit if you built it yourself
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: The problem
+      description: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      placeholder: |
+        1. Open packets
+        2. Type a message and press Send
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true

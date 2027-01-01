@@ -1,9 +1,11 @@
 [package]
 name = "packets"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Messaging for people on the same local network"
+repository = "https://github.com/ognjen004028/packets"
+license-file = "../LICENSE"
 edition = "2024"
+publish = false
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

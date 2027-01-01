@@ -1,0 +1,95 @@
+name: release
+
+# Pushing a version tag such as v0.2.0 builds the installers and publishes them as a GitHub release, with the notes from
+# CHANGELOG.md. The steps are in CONTRIBUTING.md, "Releasing".
+#
+# A pull request that changes how installers are built runs the same builds, but publishes nothing. Its installers are
+# attached to the workflow run instead.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - src-tauri/tauri.conf.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Stops a release whose tag, version and changelog disagree, before anything is built. Then opens a draft release,
+  # which only the owner can see.
+  prepare:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.draft.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          if [ "$version" != "$cargo_version" ]; then
+            echo "::error::The tag says $version but src-tauri/Cargo.toml says $cargo_version."
+            exit 1
+          fi
+          awk -v heading="## [$version]" '/^## / { found = index($0, heading) == 1; next } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no text under '## [$version]'."
+            exit 1
+          fi
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="packets $version" \
+            -F body=@"$RUNNER_TEMP/notes.md" -F draft=true \
+            -F prerelease=${{ contains(github.ref_name, '-') }} --jq .id)
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    # On a pull request `prepare` is skipped, and the builds still run.
+    if: ${{ !cancelled() && needs.prepare.result != 'failure' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest is Apple silicon.
+        os: [windows-latest, ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Tauri's Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          # packets doesn't update itself, so there is nothing to read this file.
+          uploadUpdaterJson: false
+          uploadWorkflowArtifacts: ${{ github.event_name == 'pull_request' }}
+
+  # Makes the draft public, only once every installer is attached.
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.prepare.outputs.release_id }}" -F draft=false

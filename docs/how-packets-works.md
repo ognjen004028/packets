@@ -6,7 +6,7 @@ This guide explains the code as it is today, for someone who wants to understand
 **Where it stands:** you can type a message and press Send, and the app builds a message object.
 Nothing is shown in the chat or sent over the network yet.
 
-Last checked against the code: 1 January 2027, commit `163bf02`.
+Last checked against the code: 1 January 2027, including the CI/CD setup.
 
 ## The two halves
 
@@ -90,13 +90,14 @@ A **service** is a class that components share. `providedIn: 'root'` means Angul
 | Page routes (`src/app/app.routes.ts`) | Empty list; the app has one screen |
 | Rust side | Template code only; no networking |
 | Saving messages | None |
-| Tests | Seven `.spec.ts` files, with no way to run them |
+| Tests | Seven on the interface side, run by Vitest. Each only checks that its component or service can be created. None on the Rust side |
 
 ## Things that can surprise you
 
 - **Changing a plain field may not update the screen.** This Angular version redraws a component only when something tells it to, such as a click inside it, a new input or a changed **signal**. If `ChatService` adds to a plain array, `MessageList` can stay unchanged. Keeping the messages in a signal avoids this.
 - **Two places for code.** Screens are in `src/app/features/`, but shared models and services are in `src/core/`, outside `src/app/`. That is why the imports start with `../../../../core/`.
-- **The tests don't run.** `angular.json` has no test target and no test runner is installed. `@types/jest` only supplies type names. The build skips the spec files, so it won't report mistakes in them.
+- **Green tests prove little so far.** They only check that each part can be created, so a broken Send button would still pass.
+- **The version is only in `src-tauri/Cargo.toml`.** Tauri reads it from there, so `package.json` and `tauri.conf.json` have none.
 
 ## Running it
 
@@ -108,7 +109,31 @@ You need Node.js (22.22.3 or later in version 22, 24.15 or later in version 24, 
 | `npm run tauri dev` | Runs the whole desktop app and reloads as you edit |
 | `npm start` | Runs only the interface, at `http://localhost:1420` |
 | `npm run build` | Builds only the interface, into `dist/` |
+| `npm test` | Runs the interface's tests and reruns them as you edit. Add `-- --watch=false` to run them once |
 | `npm run tauri build` | Builds the installable app |
+
+## What GitHub does for you
+
+Two workflows in `.github/workflows/` run on GitHub's computers. The setup is modelled on atlas, another project by the same owner.
+
+**`ci.yml` checks every pull request**, and every push to `main`:
+
+| Job | What it checks |
+| --- | --- |
+| `interface` | The Angular half builds and its tests pass |
+| `desktop` | The Rust half is formatted, has no lint warnings and compiles, on Windows, Linux and macOS |
+| `deny` | Rust dependencies use licenses allowed in `src-tauri/deny.toml` and come from crates.io |
+| `advisories` | No dependency has a known security problem. It can turn red without any change here, when a new problem is published |
+
+**`release.yml` makes a release** when you push a version tag such as `v0.2.0`:
+
+1. `prepare` compares the tag with the version in `Cargo.toml`, takes the notes from `CHANGELOG.md`, and opens a hidden draft release.
+2. `build` makes the installers on Windows, Linux and macOS and attaches them to the draft.
+3. `publish` makes the draft public. If a build failed, this never runs and the draft stays hidden.
+
+A pull request that changes `release.yml` or `tauri.conf.json` also runs `build`, without publishing anything.
+
+The steps for you are in `CONTRIBUTING.md`, "Releasing". Every Monday, **Dependabot** (`.github/dependabot.yml`) opens pull requests with dependency updates.
 
 ## Not decided in the code
 
